@@ -1,0 +1,11 @@
+[package]
+name = "ceptr-tree"
+version = "0.1.0"
+edition = "2021"
+description = "Semantic tree data structures for Ceptr"
+license = "GPL-3.0"
+
+[dependencies]
+bitflags = "2"
+
+# No build-dependencies needed - build.rs parses the DSL directly

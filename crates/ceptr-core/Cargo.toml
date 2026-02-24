@@ -1,0 +1,12 @@
+[package]
+name = "ceptr-core"
+version = "0.1.0"
+edition = "2021"
+description = "Ceptr runtime: process engine, receptors, VMHost"
+license = "GPL-3.0"
+
+[dependencies]
+ceptr-tree = { path = "../ceptr-tree" }
+ceptr-semtrex = { path = "../ceptr-semtrex" }
+crossbeam-channel = "0.5"
+tracing = "0.1"

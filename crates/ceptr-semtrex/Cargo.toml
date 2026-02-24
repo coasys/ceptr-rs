@@ -1,0 +1,9 @@
+[package]
+name = "ceptr-semtrex"
+version = "0.1.0"
+edition = "2021"
+description = "Semantic tree regular expressions (pattern matching) for Ceptr"
+license = "GPL-3.0"
+
+[dependencies]
+ceptr-tree = { path = "../ceptr-tree" }

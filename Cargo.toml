@@ -1,0 +1,16 @@
+[workspace]
+members = ["crates/ceptr-tree", "crates/ceptr-semtrex", "crates/ceptr-core"]
+resolver = "2"
+
+[package]
+name = "ceptr"
+version = "0.1.0"
+edition = "2021"
+description = "Ceptr - a semantic computing platform"
+license = "GPL-3.0"
+
+[dependencies]
+ceptr-core = { path = "crates/ceptr-core" }
+clap = { version = "4", features = ["derive"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
