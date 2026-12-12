@@ -80,8 +80,10 @@ impl MatchState {
                 group.sibling_count = 1;
             } else {
                 let d = start_depth - 1;
-                if cursor.is_empty() || cursor.len() <= d {
-                    // Cursor popped above group start - count remaining siblings
+                // Maps from C's __fix (semtrex.c:479-507): when there is no
+                // node at the end cursor (or the cursor popped above the
+                // group start), the group ran to the end of its parent.
+                if cursor.len() <= d || path::get_by_path(tree, root, cursor).is_none() {
                     if let Some(start_node) = path::get_by_path(tree, root, &group.path) {
                         if let Some(parent) = tree.parent(start_node) {
                             let pc = tree.children(parent) as i32;
@@ -94,9 +96,6 @@ impl MatchState {
                     }
                 } else {
                     group.sibling_count = cursor[d] - group.path[d];
-                    if group.sibling_count <= 0 {
-                        group.sibling_count = 1;
-                    }
                 }
             }
 
