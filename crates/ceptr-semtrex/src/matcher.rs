@@ -73,9 +73,9 @@ impl MatchState {
         });
     }
 
-    fn close_group(&mut self, cursor: &[i32], tree: &Tree, root: NodeId) {
+    fn close_group(&mut self, cursor: &[i32]) {
         if let Some(mut group) = self.group_stack.pop() {
-            group.sibling_count = sibling_count(&group.path, cursor, tree, root);
+            group.sibling_count = sibling_count(&group.path, cursor);
             if let Some(parent) = self.group_stack.last_mut() {
                 parent.children.push(group);
             } else {
@@ -85,28 +85,23 @@ impl MatchState {
     }
 }
 
-/// Number of siblings a group covered (C `__fix`, semtrex.c:467). `p` is the
-/// group's start path, `e` the cursor when the group closed, `d` the start's
-/// index inside its sibling list. ceptr-js uses the same rule
-/// (semtrex-match.ts, `siblingsCount`).
-fn sibling_count(p: &[i32], e: &[i32], tree: &Tree, root: NodeId) -> i32 {
+/// Number of siblings a group covered (C `__fix`, semtrex.c:467:
+/// `p_end[d] - p[d]`). `p` is the start path, `e` the cursor when the group
+/// closed, `d` the start's index in its sibling list. Because GroupClose
+/// carries the pop out of a descent, `e` is always in `p`'s sibling list
+/// (one past the end if the group ran to the end of its parent), so this one
+/// expression covers every case and gives 0 for a group whose body consumed
+/// no node. ceptr-js uses the same rule (semtrex-match.ts, `siblingsCount`).
+fn sibling_count(p: &[i32], e: &[i32]) -> i32 {
     if p.is_empty() {
-        return 1; // group on the root node
+        return 1; // group on the matched node itself
     }
     let d = p.len() - 1;
-    if e.len() <= d {
-        // The cursor popped above the start's level: the group ran to the
-        // end of its parent (C: pc - p[d] + 1).
-        return match path::get_by_path(tree, root, &p[..d]) {
-            Some(parent) => tree.children(parent) as i32 - p[d] + 1,
-            None => 1,
-        };
-    }
-    if e.len() == p.len() {
-        e[d] - p[d] // 0 for a zero-width group
-    } else {
-        e[d] - p[d] + 1 // ended inside the last covered node
-    }
+    assert!(
+        e.len() == p.len() && e[..d] == p[..d],
+        "semtrex: group closed outside its sibling list ({:?} -> {:?})", p, e
+    );
+    e[d] - p[d]
 }
 
 /// Match a data tree against a semtrex pattern.
@@ -304,7 +299,7 @@ pub fn match_fsa(fsa: &Fsa, tree: &Tree, root: NodeId) -> Option<MatchResult> {
             }
 
             StateData::GroupClose { .. } => {
-                match_state.close_group(&cursor, tree, root);
+                match_state.close_group(&cursor);
                 // Carry the close's out-edge transition (see fsa.rs GroupClose).
                 apply_transition(&mut cursor, sstate.transition);
                 state = sstate.out;

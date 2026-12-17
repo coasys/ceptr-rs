@@ -8,7 +8,8 @@
   "top_level_groups_flat": "Groups that follow each other at top level are returned as a flat list. C has no root match node, so it nests every later top-level group under the first one.",
   "paths_relative_to_matched_node": "Capture paths are relative to the matched node. C's _t_get_path is absolute, but C's own consumers resolve the path against the matched tree (_t_get(match_tree,path), _p_fill_from_match on signal_contents), and C only ever matches root nodes, where both are equal.",
   "walk_stays_in_subtree": "% walks only below the node it starts at (C _t_path_walk(walk_root,...)).",
-  "sibling_count_rule": "p = start path, e = cursor at group close, d = len(p)-1. d<0: 1. len(e)<=d: children(parent)-p[d]+1. len(e)==len(p): e[d]-p[d]. len(e)>len(p): e[d]-p[d]+1."
+  "sibling_count_rule": "C __fix: p_end[d]-p[d], with p = start path, e = cursor when the group closed, d = len(p)-1 (1 for a group on the matched node itself). Because GroupClose carries the pop, e is always in p's sibling list, one past the end if the group ran to the end of its parent.",
+  "cursor_relative": "The match cursor is relative to the matched node, as in C, so neither a walk nor a sequence can leave that node."
  },
  "symbols": [
   "TASK",
@@ -1132,6 +1133,47 @@
     }
    ],
    "c_reference": "C hangs (no StateNot case in __t_match)"
+  },
+  {
+   "name": "x_walk_no_escape",
+   "pattern": "/TASK/A/(%<g:D>)",
+   "tree": "(TASK (A (C)) (B (D)))",
+   "match": false,
+   "captures": []
+  },
+  {
+   "name": "x_subtree_no_sibling_escape",
+   "pattern": "/(A,B)",
+   "tree": "(TASK (A) (B))",
+   "subtree": [
+    1
+   ],
+   "match": false,
+   "captures": []
+  },
+  {
+   "name": "x_root_sequence",
+   "pattern": "/(A,B)",
+   "tree": "(A)",
+   "match": false,
+   "captures": []
+  },
+  {
+   "name": "x_walk_in_child",
+   "pattern": "/TASK/A/(%<g:C>)",
+   "tree": "(TASK (A (C)) (B (D)))",
+   "match": true,
+   "captures": [
+    {
+     "symbol": "g",
+     "path": [
+      1,
+      1
+     ],
+     "siblings": 1,
+     "children": []
+    }
+   ]
   }
  ]
 }
